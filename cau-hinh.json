@@ -11,7 +11,7 @@
   "targetVideo": 900,
   "targetViewHO": 300000,
   "targetVideoHO": 120,
-  "chiTinhVideoCoTag": true,
+  "chiTinhVideoCoTag": false,
   "diemTot": 65,
   "linkHuongDan": "https://mrdt1988.github.io/dashboard-phu-kien/video-pg.html?v=4"
 }
