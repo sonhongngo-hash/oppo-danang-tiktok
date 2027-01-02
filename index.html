@@ -141,7 +141,7 @@ function chuanBi(){
   KOL = ds.filter(function(x){ return x.loai === 'KOL'; }).map(function(x){ return { ten: x.sale || x.shop || '@' + x.h, h: x.h }; });
   var theoH = {}; ds.forEach(function(x){ if(x.h) theoH[x.h] = x; });
   var u = {}, ul = {}; SH.forEach(function(x){ u[x.shop] = 1; if(x.h) ul[x.shop] = 1; }); CH.nShop = Object.keys(u).length; CH.nShopLink = Object.keys(ul).length;
-  VK = D.video.filter(function(v){ return theoH[v.h] && theoH[v.h].loai === 'KOL' && v.t; }).map(function(v){ return { id: v.id, h: v.h, d: v.d, n: v.n, l: v.l, c: v.c, s: v.s, ten: (theoH[v.h].sale || '@' + v.h) }; });
+  VK = D.video.filter(function(v){ return theoH[v.h] && theoH[v.h].loai === 'KOL'; }).map(function(v){ return { id: v.id, h: v.h, d: v.d, n: v.n, l: v.l, c: v.c, s: v.s, o: v.t ? 1 : 0, ten: (theoH[v.h].sale || '@' + v.h) }; });
   V = D.video.filter(function(v){ return theoH[v.h] && theoH[v.h].loai !== 'KOL' && (!CH.chiTag || v.t); }).map(function(v){
     var x = theoH[v.h]; return { id: v.id, h: v.h, d: v.d, n: v.n, l: v.l, c: v.c, s: v.s, loai: x.loai === 'HO' ? 'HO' : 'Shop', shop: x.loai === 'HO' ? (x.sale || '@' + v.h) : (x.shop || '@' + v.h), kenh: x.kenh || '', sale: x.sale || '', vaiTro: x.vaiTro || '', p: 0 };
   });
@@ -307,12 +307,13 @@ function bangHO(){
 }
 function bangKOL(){
   var r = khoang(), rt = khoangTruoc(r), T = {}, Tt = {};
-  VK.forEach(function(v){ var o = trong(v.d, r) ? T : trong(v.d, rt) ? Tt : null; if(!o) return; var x = o[v.h] || (o[v.h] = { video: 0, view: 0, like: 0, cmt: 0, share: 0 }); x.video++; x.view += v.n; x.like += v.l; x.cmt += v.c; x.share += v.s; });
+  function cong(o, v){ var x = o[v.h] || (o[v.h] = { video: 0, view: 0, like: 0, cmt: 0, share: 0, oVideo: 0, oView: 0 }); x.video++; x.view += v.n; x.like += v.l; x.cmt += v.c; x.share += v.s; if(v.o){ x.oVideo++; x.oView += v.n; } }
+  VK.forEach(function(v){ if(trong(v.d, r)) cong(T, v); else if(trong(v.d, rt)) cong(Tt, v); });
   var ds = VK.filter(function(v){ return trong(v.d, r); }).sort(function(a, b){ return b.n - a.n; });
-  return '<div class="box"><h3>⭐ Kênh KOL · OPPO Đà Nẵng</h3><div class="note">Tính video có #' + esc(D.hashtag) + ' hoặc có chữ OPPO trong mô tả. Không cộng vào số PG / H.O.</div><div class="cuon"><table><tr><th>KOL</th><th>TikTok</th><th>Video</th><th>View</th><th>So kỳ trước</th><th>Like</th><th>Bình luận</th><th>Chia sẻ</th></tr>'
-    + KOL.map(function(x){ var t = T[x.h] || { video: 0, view: 0, like: 0, cmt: 0, share: 0 }, tt = Tt[x.h] || { view: 0 }, tk = (D.taiKhoan || {})[x.h] || {};
-      return '<tr><td><b>' + esc(x.ten) + '</b></td><td><a class="vlink" href="https://www.tiktok.com/@' + encodeURIComponent(x.h) + '" target="_blank" rel="noopener">@' + esc(x.h) + '</a>' + (tk.quet && !tk.ok ? ' <span class="tag tNo">lỗi đọc</span>' : !tk.quet ? ' <span class="tag tNo">chờ robot</span>' : '') + '</td><td>' + t.video + '</td><td><b>' + f(t.view) + '</b></td><td>' + delta(t.view, tt.view) + '</td><td>' + f(t.like) + '</td><td>' + f(t.cmt) + '</td><td>' + f(t.share) + '</td></tr>'; }).join('') + '</table></div></div>'
-    + '<div class="box"><h3>🎬 Video KOL trong kỳ</h3>' + (ds.map(function(v, i){ return '<div class="row"><div class="rk">' + (i + 1) + '</div><div class="m"><a class="vlink" href="' + link(v) + '" target="_blank" rel="noopener">Video ' + dm(v.d) + '</a><small>' + esc(v.ten) + ' · @' + esc(v.h) + '</small></div><div class="r"><b>' + v.n.toLocaleString('vi-VN') + '</b><br>view · ' + f(v.l) + ' like · ' + f(v.c) + ' bình luận</div></div>'; }).join('') || '<div class="note">Chưa có video OPPO trong kỳ.</div>') + '</div>';
+  return '<div class="box"><h3>⭐ Kênh KOL · OPPO Đà Nẵng</h3><div class="note">Đếm toàn bộ video của kênh trong kỳ; cột "Video OPPO" là video có #' + esc(D.hashtag) + ' hoặc có chữ OPPO trong mô tả. Không cộng vào số PG / H.O.</div><div class="cuon"><table><tr><th>KOL</th><th>TikTok</th><th>Video</th><th>View</th><th>So kỳ trước</th><th>Like</th><th>Bình luận</th><th>Chia sẻ</th><th>Video OPPO</th><th>View OPPO</th></tr>'
+    + KOL.map(function(x){ var t = T[x.h] || { video: 0, view: 0, like: 0, cmt: 0, share: 0, oVideo: 0, oView: 0 }, tt = Tt[x.h] || { view: 0 }, tk = (D.taiKhoan || {})[x.h] || {};
+      return '<tr><td><b>' + esc(x.ten) + '</b></td><td><a class="vlink" href="https://www.tiktok.com/@' + encodeURIComponent(x.h) + '" target="_blank" rel="noopener">@' + esc(x.h) + '</a>' + (tk.quet && !tk.ok ? ' <span class="tag tNo">lỗi đọc</span>' : !tk.quet ? ' <span class="tag tNo">chờ robot</span>' : '') + '</td><td>' + t.video + '</td><td><b>' + f(t.view) + '</b></td><td>' + delta(t.view, tt.view) + '</td><td>' + f(t.like) + '</td><td>' + f(t.cmt) + '</td><td>' + f(t.share) + '</td><td>' + t.oVideo + '</td><td><b>' + f(t.oView) + '</b></td></tr>'; }).join('') + '</table></div></div>'
+    + '<div class="box"><h3>🎬 Video KOL trong kỳ · xếp theo view</h3>' + (ds.map(function(v, i){ return '<div class="row"><div class="rk">' + (i + 1) + '</div><div class="m"><a class="vlink" href="' + link(v) + '" target="_blank" rel="noopener">Video ' + dm(v.d) + '</a>' + (v.o ? ' <span class="badge bA">OPPO</span>' : '') + '<small>' + esc(v.ten) + ' · @' + esc(v.h) + '</small></div><div class="r"><b>' + v.n.toLocaleString('vi-VN') + '</b><br>view · ' + f(v.l) + ' like · ' + f(v.c) + ' bình luận</div></div>'; }).join('') || '<div class="note">Chưa có video trong kỳ.</div>') + '</div>';
 }
 function canXuLyTrang(){
   var X = canXuLy(khoang());
