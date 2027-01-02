@@ -39,7 +39,19 @@ function docCsv(txt) {
   }
   return ds;
 }
-async function layDanhSach() {
+// KOL khai bao trong cau-hinh.json ("kol": ["ten_tai_khoan", ...]) -> luon la loai KOL, du danh sach lay tu dau
+function themKol(ds) {
+  for (const raw of CH.kol || []) {
+    const h = String(raw).replace(/^.*tiktok\.com\/@/i, '').replace(/^@/, '').replace(/[\/?#].*$/, '').toLowerCase(); if (!h) continue;
+    const cu = ds.get(h);
+    if (cu) { cu.loai = 'KOL'; cu.vaiTro = cu.vaiTro || 'KOL'; cu.kenh = cu.kenh || 'KOL'; continue; }
+    const info = { h, nhom: 'KOL', shop: '', kenh: 'KOL', sale: '', loai: 'KOL', vaiTro: 'KOL', video: '' };
+    ds.set(h, info); DS_DONG.push(info);
+  }
+  return ds;
+}
+async function layDanhSach() { return themKol(await layDanhSach0()); }
+async function layDanhSach0() {
   const url = process.env.TAI_KHOAN_CSV_URL;
   if (url) { const r = await fetch(url); if (!r.ok) throw new Error('Khong tai duoc TAI_KHOAN_CSV_URL: ' + r.status); return docCsv(await r.text()); }
   if (fs.existsSync('tai-khoan.csv') && (!GIA || fs.readFileSync('tai-khoan.csv', 'utf8').trim().split('\n').length > 1)) return docCsv(fs.readFileSync('tai-khoan.csv', 'utf8'));
