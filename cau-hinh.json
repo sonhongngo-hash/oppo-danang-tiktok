@@ -13,5 +13,8 @@
   "targetVideoHO": 120,
   "chiTinhVideoCoTag": false,
   "diemTot": 65,
-  "linkHuongDan": "https://mrdt1988.github.io/dashboard-phu-kien/video-pg.html?v=4"
+  "linkHuongDan": "https://mrdt1988.github.io/dashboard-phu-kien/video-pg.html?v=4",
+  "kol": [
+    "tran_minh_dang"
+  ]
 }
