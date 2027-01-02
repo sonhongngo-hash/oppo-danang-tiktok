@@ -16,7 +16,7 @@ function boDau(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, 
 const ngayVN = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10);
 
 // ---- 1. Danh sach: TAI_KHOAN_CSV_URL (Google Sheet xuat ban CSV, de trong GitHub Secret) hoac file tai-khoan.csv ----
-// Cot bat buoc: tiktok. Cot them: nhom, shop, kenh, sale, loai (Shop / HO), vaitro (Sale / Trainer / Leader cho H.O).
+// Cot bat buoc: tiktok. Cot them: nhom, shop, kenh, sale, loai (Shop / HO / KOL; KOL tinh video co tag hoac co chu OPPO), vaitro (Sale / Trainer / Leader cho H.O).
 // Dong co ten shop nhung chua co link tiktok van giu lai -> trang bao "shop chua co link".
 let DS_DONG = [];
 function docCsv(txt) {
@@ -31,7 +31,7 @@ function docCsv(txt) {
   for (const l of dong) {
     const c = tach(l), raw = c[iTk] || '', lay = i => (i >= 0 ? c[i] || '' : '');
     const h = ((raw.match(/tiktok\.com\/@([^\/?#\s]+)/i) || raw.match(/^@?([\w.]+)$/) || [])[1] || '').toLowerCase();
-    const loai = /^h\.?o/i.test(lay(iLoai)) ? 'HO' : 'Shop';
+    const loai = /^h\.?o/i.test(lay(iLoai)) ? 'HO' : /^kol/i.test(lay(iLoai)) ? 'KOL' : 'Shop';
     const info = { h, nhom: lay(iNhom) || lay(iSale) || 'Chưa có nhóm', shop: lay(iShop), kenh: lay(iKenh), sale: lay(iSale), loai, vaiTro: lay(iVt), video: ((lay(iVid).match(/video\/(\d+)/) || [])[1] || '') };
     if (!h && !info.shop && !info.sale) continue;
     DS_DONG.push(info);
@@ -102,7 +102,7 @@ await Promise.all(Array.from({ length: CH.soLuongSongSong || 3 }, async () => {
     for (const e of r.ds) {
       if (!e.id || !e.timestamp) continue;
       const text = boDau([e.title, e.description].filter(Boolean).join(' ')).replace(/[^a-z0-9#]/g, '');
-      video.set(String(e.id), { id: String(e.id), h, d: ngayVN(e.timestamp * 1000), n: +e.view_count || 0, l: +e.like_count || 0, c: +e.comment_count || 0, s: +e.repost_count || 0, t: text.includes(TAG) ? 1 : 0 });
+      video.set(String(e.id), { id: String(e.id), h, d: ngayVN(e.timestamp * 1000), n: +e.view_count || 0, l: +e.like_count || 0, c: +e.comment_count || 0, s: +e.repost_count || 0, t: text.includes(TAG) || (ds.get(h).loai === 'KOL' && text.includes('oppo')) ? 1 : 0 });
     }
     if (!GIA) await new Promise(z => setTimeout(z, 800));   // gian nhip de TikTok it chan
   }
